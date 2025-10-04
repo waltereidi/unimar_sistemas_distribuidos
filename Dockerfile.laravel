@@ -1,0 +1,36 @@
+# Imagem base do PHP com Apache
+FROM php:8.2-apache
+
+# Instala dependências do sistema
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    zip \
+    curl \
+    libicu-dev \
+    libonig-dev \
+    libzip-dev \
+    && docker-php-ext-install intl pdo pdo_mysql mbstring zip
+
+# Ativa o mod_rewrite do Apache (necessário para Laravel)
+RUN a2enmod rewrite
+
+# Instala o Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Define o diretório de trabalho
+WORKDIR /var/www
+
+# Copia o código do projeto Laravel
+# # Instala dependências do Laravel
+# RUN composer install --no-interaction --prefer-dist --optimize-autoloader
+
+# # Define permissões para storage e bootstrap/cache
+# RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+#     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+# Expõe a porta do Apache
+EXPOSE 80
+
+# Comando padrão
+CMD ["apache2-foreground"]
